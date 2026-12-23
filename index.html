@@ -83,6 +83,17 @@ details.optional{margin-top:18px;border-top:1px solid var(--line);padding-top:12
 details.optional summary{cursor:pointer;color:var(--mut);font-size:14.5px;font-weight:700}
 .search-results button{width:100%;text-align:right;background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:7px;padding:12px}
 @media(max-width:420px){.photo-actions{grid-template-columns:1fr}.mealchips{grid-template-columns:1fr 1fr}}
+.log-main{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.editbtn{background:#faf5ea;color:var(--navy);border:1.5px solid var(--line);padding:6px 12px;font-size:14px;border-radius:99px}
+.editpanel{background:#faf5ea;border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0 12px;width:100%}
+.qtyctl{display:flex;align-items:center;gap:10px}
+.qtyctl button{width:48px;height:48px;border-radius:50%;font-size:26px;padding:0;flex:0 0 48px}
+.qtyctl input{text-align:center;font-size:18px;font-weight:700}
+.med{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #f0e7d3}
+.med .tm{font-weight:800;color:var(--navy);white-space:nowrap}
+.takenbtn{background:#fff;color:var(--good);border:1.5px solid var(--good);padding:8px 14px;font-size:15px;border-radius:99px;white-space:nowrap}
+.takenbtn.done{background:var(--good);color:#fff}
+.iconbtn{background:none;padding:6px 8px;font-size:18px}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:0 18px 26px}
 .toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:var(--navy);color:#fff;padding:12px 22px;border-radius:99px;font-weight:700;display:none;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
 </style>
@@ -114,11 +125,18 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 18px 26px}
     <button onclick="show('photo')">📷 صوّر أكلك</button>
     <button class="ghost" onclick="show('log')">🧾 سجل اليوم والأيام</button>
     <button class="ghost" onclick="show('weight')">⚖️ الوزن والهدف</button>
-    <button class="ghost" style="grid-column:1/-1" onclick="show('calc')">🧮 السعرات المسموحة لي</button>
+    <button class="ghost" onclick="show('meds')">💊 أدويتي</button>
+    <button class="ghost" onclick="show('calc')">🧮 السعرات المسموحة لي</button>
   </div>
   <div class="card" style="margin-top:14px">
     <h2>وجبات اليوم</h2>
+    <p class="mut" style="margin-top:-6px">اضغط «تعديل» جنب أي صنف لتزيد كميته أو تنقّصها أو تحذفه.</p>
     <div id="todayMeals"></div>
+  </div>
+  <div class="card">
+    <h2>💊 أدوية اليوم</h2>
+    <div id="homeMeds"></div>
+    <button class="ghost small" style="margin-top:10px" onclick="show('meds')">إضافة / تعديل الأدوية</button>
   </div>
   <div class="note">القيم تقديرية وواقعية للحصص المعتادة في سوريا، وتختلف بحسب الطبخ وكمية الزيت والسمنة. التقدير بالصورة تقريبي أيضاً، ويتأكد بتعديل الكمية بنفسك.</div>
 </section>
@@ -259,6 +277,27 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 18px 26px}
   </div>
   <div class="note">هالأرقام تقديرية بمعادلة Mifflin-St Jeor المعروفة، وتختلف من شخص لآخر بحسب الجسم والحركة الفعلية، فاعتبرها نقطة بداية وراقب وزنك أسبوعين وعدّل. ومع الضغط والكلية الوحيدة: لا نظام قاسٍ ولا تغيير بالأدوية أو جرعاتها دون طبيبك، والنزول البطيء الثابت أسلم وأبقى.</div>
 </section>
+<!-- الأدوية -->
+<section id="v-meds" class="view">
+  <button class="back" onclick="show('home')">→ رجوع</button>
+  <div class="card">
+    <h2>💊 أدويتي</h2>
+    <p class="mut">أدويتك ومواعيدها، وعلّم على يلي أخذته اليوم. البيانات محفوظة على هاتفك فقط.</p>
+    <div id="medList"></div>
+  </div>
+  <div class="card">
+    <h2 id="medFormTitle">إضافة دواء</h2>
+    <label>اسم الدواء</label>
+    <input id="medName" type="text" placeholder="مثال: لوزارتيك" autocomplete="off">
+    <label>الوقت</label>
+    <input id="medTime" type="time">
+    <label>الجرعة / ملاحظة (اختياري)</label>
+    <input id="medNote" type="text" placeholder="مثال: حبة بعد الأكل" autocomplete="off">
+    <button class="gold" id="medSaveBtn" style="width:100%;margin-top:14px" onclick="saveMed()">أضف الدواء</button>
+    <button class="ghost" id="medCancelBtn" style="width:100%;margin-top:8px;display:none" onclick="cancelEditMed()">إلغاء التعديل</button>
+  </div>
+  <div class="note">هالبطاقة للتذكير والتنظيم بس، والتطبيق ما بيغيّر جرعاتك. أي إضافة أو حذف أو تغيير بجرعة دواء يكون بإشراف طبيبك، لا من عندك.</div>
+</section>
 </main>
 <footer>سعراتي — قاعدة 2873 صنفاً من الأكل السوري والعالمي، من الأرقى حتى الشعبي • بياناتك محفوظة على هاتفك فقط</footer>
 <div class="toast" id="toast"></div>
@@ -274,9 +313,11 @@ let log=store.get("cal_log",{});           // {date:[{n,meal,g,kcal,p,c,f,na}]}
 let goal=store.get("cal_goal",2450);
 let weights=store.get("cal_weights",[]);   // [{d,w}]
 let curFood=null, curCat="الكل", photoItems=[];
+let editIdx=null;                          // الصنف المفتوح للتعديل في سجل اليوم
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)}
-function show(v){document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));$("v-"+v).classList.add("on");window.scrollTo(0,0);if(v==="home")renderHome();if(v==="log")renderLog();if(v==="weight")renderWeight();if(v==="calc")renderCalc()}
+function show(v){document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));$("v-"+v).classList.add("on");window.scrollTo(0,0);if(v==="home")renderHome();if(v==="log")renderLog();if(v==="weight")renderWeight();if(v==="calc")renderCalc();if(v==="meds")renderMeds()}
 function dayItems(d){return log[d||todayKey()]||[]}
 function sums(items){return items.reduce((a,i)=>({kcal:a.kcal+i.kcal,p:a.p+i.p,c:a.c+i.c,f:a.f+i.f,na:a.na+i.na}),{kcal:0,p:0,c:0,f:0,na:0})}
 const r0=x=>Math.round(x), r1=x=>Math.round(x*10)/10;
@@ -297,10 +338,11 @@ function renderHome(){
   $("dayWarn").innerHTML=s.na>2300?'<div class="warnbox">ملح اليوم صار عالياً شوي (نحو '+r0(s.na)+' مغ صوديوم). للضغط والكلية، خفف الملح والمخلل والأجبان المالحة ببقية اليوم واشرب ماء باعتدال كما نصحك طبيبك.</div>':"";
   const meals=["فطور","غداء","عشاء","سناك ومشروبات"];
   let h="";
-  meals.forEach(m=>{const mi=items.filter(i=>i.meal===m);if(!mi.length)return;
-    h+='<div class="meal-t">'+m+" — "+r0(sums(mi).kcal)+" سعرة</div>";
-    mi.forEach(i=>{h+='<div class="log"><span>'+i.n+' <span class="mut">('+r0(i.g)+'غ)</span></span><b>'+r0(i.kcal)+'</b></div>'})});
+  meals.forEach(m=>{const mi=items.map((i,idx)=>({i:i,idx:idx})).filter(x=>x.i.meal===m);if(!mi.length)return;
+    h+='<div class="meal-t">'+m+" — "+r0(sums(mi.map(x=>x.i)).kcal)+" سعرة</div>";
+    mi.forEach(x=>{h+=entryHtml(x.i,x.idx,false)})});
   $("todayMeals").innerHTML=h||'<p class="mut">لسا ما سجلت شي اليوم. ابدأ بإضافة أول وجبة.</p>';
+  renderHomeMeds();
 }
 
 /* البحث */
@@ -343,7 +385,8 @@ function calcItem(){if(!curFood)return;const g=itemGrams(),f=curFood;
 $("itQty").addEventListener("input",calcItem);$("itUnit").addEventListener("change",calcItem);
 function pushEntry(f,grams,meal){
   const d=todayKey();log[d]=log[d]||[];
-  log[d].push({n:f.n,meal:meal,g:r1(grams),kcal:r1(f.k*grams/100),p:r1(f.pr*grams/100),c:r1(f.cb*grams/100),f:r1(f.ft*grams/100),na:r0(f.na*grams/100)});
+  log[d].push({n:f.n,meal:meal,g:r1(grams),kcal:r1(f.k*grams/100),p:r1(f.pr*grams/100),c:r1(f.cb*grams/100),f:r1(f.ft*grams/100),na:r0(f.na*grams/100),
+    src:{k:f.k,pr:f.pr,cb:f.cb,ft:f.ft,na:f.na,s:f.s,sg:f.g}});
   store.set("cal_log",log);
 }
 function addItem(){const g=itemGrams();if(!curFood||g<=0){toast("حط كمية صحيحة");return}
@@ -611,11 +654,75 @@ const _renderPhotoList=renderPhotoList;
 renderPhotoList=function(){_renderPhotoList();if(autoFood)renderAiResult()};
 renderPhotoList();
 
-/* السجل */
+/* السجل وتعديل الأكل المسجل: زيادة الكمية أو نقصانها أو حذف الصنف من مكانه */
+function entryServing(i){
+  if(i.src&&i.src.sg)return {s:i.src.s,g:i.src.sg};
+  const f=FOODS.find(x=>norm(x.n)===norm(i.n));
+  return f?{s:f.s,g:f.g}:null;
+}
+function entryHtml(i,idx,showMeal){
+  const open=editIdx===idx;
+  let h='<div class="log" style="flex-direction:column;align-items:stretch"><div class="log-main">'
+    +'<span><b>'+esc(i.n)+'</b> <span class="mut">'+(showMeal?esc(i.meal)+" • ":"")+r0(i.g)+'غ</span></span>'
+    +'<span style="white-space:nowrap"><b>'+r0(i.kcal)+'</b> سعرة <button class="editbtn" onclick="toggleEdit('+idx+')">✏️ تعديل</button></span></div>';
+  if(open){
+    const serv=entryServing(i);
+    h+='<div class="editpanel"><div class="mut" style="margin-bottom:8px">عدّل الكمية، والسعرات والمجموع والباقي بيتحدثوا فوراً'
+      +(serv?' — الحصة المعتادة: '+esc(serv.s)+' ≈ '+r0(serv.g)+'غ':"")+'</div>'
+      +'<div class="qtyctl"><button onclick="stepEntry('+idx+',-1)" aria-label="نقّص الكمية">−</button>'
+      +'<div style="flex:1"><input type="number" inputmode="decimal" min="1" step="any" value="'+r0(i.g)+'" onchange="setEntryGrams('+idx+',this.value)"><div class="mut" style="text-align:center">غرام</div></div>'
+      +(serv?'<div style="flex:1"><input type="number" inputmode="decimal" min="0.1" step="0.25" value="'+r1(i.g/serv.g)+'" onchange="setEntryServings('+idx+',this.value)"><div class="mut" style="text-align:center">حصة</div></div>':"")
+      +'<button onclick="stepEntry('+idx+',1)" aria-label="زيد الكمية">+</button></div>'
+      +'<div style="text-align:center;margin:8px 0"><b style="color:var(--navy);font-size:19px">'+r0(i.kcal)+' سعرة</b> <span class="mut">لـ'+r0(i.g)+'غ</span></div>'
+      +'<div class="row"><button class="small gold" onclick="toggleEdit('+idx+')">تمام ✓</button>'
+      +'<button class="small" style="background:#fff;color:var(--warn);border:1.5px solid var(--warn)" onclick="delEntry('+idx+')">🗑 احذف الصنف</button></div></div>';
+  }
+  return h+"</div>";
+}
+function refreshEntries(){renderHome();renderLog()}
+function toggleEdit(idx){editIdx=editIdx===idx?null:idx;refreshEntries()}
+function applyEntryGrams(idx,g){
+  const items=log[todayKey()]||[], i=items[idx];
+  if(!i)return;
+  g=parseFloat(g);
+  if(!(g>0)){toast("حط كمية صحيحة");refreshEntries();return}
+  g=Math.min(5000,Math.max(1,g));
+  let src=i.src||null;
+  if(!src){const f=FOODS.find(x=>norm(x.n)===norm(i.n));
+    if(f)src={k:f.k,pr:f.pr,cb:f.cb,ft:f.ft,na:f.na,s:f.s,sg:f.g};}
+  if(src){i.src=src;i.kcal=r1(src.k*g/100);i.p=r1(src.pr*g/100);i.c=r1(src.cb*g/100);i.f=r1(src.ft*g/100);i.na=r0(src.na*g/100)}
+  else{const fct=g/i.g;i.kcal=r1(i.kcal*fct);i.p=r1(i.p*fct);i.c=r1(i.c*fct);i.f=r1(i.f*fct);i.na=r0(i.na*fct)}
+  i.g=r1(g);
+  store.set("cal_log",log);
+  refreshEntries();
+}
+function stepEntry(idx,dir){
+  const i=(log[todayKey()]||[])[idx];
+  if(!i)return;
+  const serv=entryServing(i);
+  let step=serv?Math.round(serv.g/4):Math.round(i.g/4);
+  step=Math.max(5,Math.min(50,step));
+  applyEntryGrams(idx,i.g+dir*step);
+}
+function setEntryGrams(idx,v){applyEntryGrams(idx,v)}
+function setEntryServings(idx,v){
+  const i=(log[todayKey()]||[])[idx], serv=i?entryServing(i):null;
+  if(!serv)return;
+  applyEntryGrams(idx,parseFloat(v)*serv.g);
+}
+function delEntry(idx){
+  const items=log[todayKey()]||[];
+  if(!items[idx])return;
+  const name=items[idx].n;
+  items.splice(idx,1);
+  editIdx=null;
+  store.set("cal_log",log);
+  refreshEntries();
+  toast("حُذف "+name+" ✓");
+}
 function renderLog(){
   const items=dayItems();
-  $("logToday").innerHTML=items.length?items.map((i,idx)=>
-    '<div class="log"><span><b>'+i.n+'</b> <span class="mut">'+i.meal+" • "+r0(i.g)+'غ</span></span><span><b>'+r0(i.kcal)+'</b> سعرة <button class="del" onclick="delEntry('+idx+')">✕</button></span></div>').join("")
+  $("logToday").innerHTML=items.length?items.map((i,idx)=>entryHtml(i,idx,true)).join("")
     +'<div class="log"><b>المجموع</b><b>'+r0(sums(items).kcal)+" / "+goal+" سعرة</b></div>"
     :'<p class="mut">لا شيء مسجلاً اليوم بعد.</p>';
   const days=Object.keys(log).filter(d=>d!==todayKey()&&log[d].length).sort().reverse().slice(0,30);
@@ -623,7 +730,6 @@ function renderLog(){
     const s=sums(log[d]);return "<tr><td>"+d+"</td><td><b>"+r0(s.kcal)+"</b></td><td>"+goal+"</td></tr>"}).join("")+"</table>"
     :'<p class="mut">ستظهر هنا أيامك السابقة بعد أول يوم تسجيل.</p>';
 }
-function delEntry(idx){log[todayKey()].splice(idx,1);store.set("cal_log",log);renderLog();toast("حُذف ✓")}
 
 /* الوزن والهدف */
 function saveGoal(){const v=parseInt($("goalIn").value);if(v>=1000&&v<=5000){goal=v;store.set("cal_goal",goal);toast("حُفظ الهدف ✓");renderHome()}else toast("حط رقماً بين 1000 و5000")}
@@ -711,6 +817,102 @@ function adoptCalc(){
   goal=calcResult.allowed;store.set("cal_goal",goal);renderHome();
   $("adoptMsg").textContent="اعتُمدت "+goal+" سعرة هدفاً يومياً في سجلك ✓";
   toast("هدفك اليومي صار "+goal+" سعرة ✓");
+}
+/* الأدوية — إضافة وتعديل وحذف وتأكيد أخذ اليوم، والبيانات على الهاتف فقط.
+   أول مرة تُبذر أدوية جابر المعروفة كبداية قابلة للتعديل والحذف،
+   وإذا حذفها كلها تبقى فارغة ولا ترجع من نفسها. */
+let meds=store.get("cal_meds",null);
+if(!Array.isArray(meds)){
+  meds=[{id:"m1",name:"لوزارتيك",time:"10:00",note:""},
+        {id:"m2",name:"بيزوكاند",time:"22:00",note:""},
+        {id:"m3",name:"أملودبين",time:"22:00",note:""}];
+  store.set("cal_meds",meds);
+}
+let medTaken=store.get("cal_med_taken",{});
+let editingMedId=null;
+function fmtTime(t){
+  if(!/^\d{1,2}:\d{2}$/.test(t||""))return t||"";
+  let p=t.split(":"),h=parseInt(p[0],10);
+  const ap=h<12?"صباحاً":"مساءً";
+  h=h%12||12;
+  return h+":"+p[1]+" "+ap;
+}
+function medsSorted(){return [...meds].sort((a,b)=>String(a.time||"").localeCompare(String(b.time||"")))}
+function isTaken(id){return (medTaken[todayKey()]||[]).indexOf(id)>=0}
+function toggleTaken(id){
+  const d=todayKey();
+  medTaken[d]=medTaken[d]||[];
+  const ix=medTaken[d].indexOf(id);
+  if(ix>=0)medTaken[d].splice(ix,1);else medTaken[d].push(id);
+  store.set("cal_med_taken",medTaken);
+  renderHomeMeds();renderMedList();
+  if(ix<0)toast("سُجّل أخذه اليوم ✓");
+}
+function medRow(m,full){
+  const done=isTaken(m.id);
+  let h='<div class="med"><div><b>'+esc(m.name)+'</b> <span class="tm">'+esc(fmtTime(m.time))+'</span>'
+    +(m.note?'<div class="mut">'+esc(m.note)+'</div>':"")+'</div>'
+    +'<span style="white-space:nowrap"><button class="takenbtn'+(done?" done":"")+'" onclick="toggleTaken(\''+m.id+'\')">'+(done?"أخذته ✓":"أخذته اليوم")+'</button>';
+  if(full)h+='<button class="iconbtn" onclick="editMed(\''+m.id+'\')" aria-label="تعديل الدواء">✏️</button>'
+    +'<button class="iconbtn" style="color:var(--warn)" onclick="delMed(\''+m.id+'\')" aria-label="حذف الدواء">🗑</button>';
+  return h+"</span></div>";
+}
+function renderHomeMeds(){
+  const el=$("homeMeds");
+  if(!el)return;
+  el.innerHTML=meds.length?medsSorted().map(m=>medRow(m,false)).join("")
+    :'<p class="mut">ما في أدوية مسجلة. ضيف أدويتك من قسم «أدويتي».</p>';
+}
+function renderMedList(){
+  const el=$("medList");
+  if(!el)return;
+  el.innerHTML=meds.length?medsSorted().map(m=>medRow(m,true)).join("")
+    :'<p class="mut">ما في أدوية مسجلة بعد. ضيف أول دواء من تحت.</p>';
+}
+function renderMeds(){renderMedList()}
+function saveMed(){
+  const name=$("medName").value.trim(), time=$("medTime").value, note=$("medNote").value.trim();
+  if(!name){toast("اكتب اسم الدواء");return}
+  if(!time){toast("اختر وقت الدواء");return}
+  if(editingMedId){
+    const m=meds.find(x=>x.id===editingMedId);
+    if(m){m.name=name;m.time=time;m.note=note}
+    toast("عُدّل الدواء ✓");
+  }else{
+    meds.push({id:"m"+Date.now(),name:name,time:time,note:note});
+    toast("أُضيف "+name+" ✓");
+  }
+  store.set("cal_meds",meds);
+  cancelEditMed();
+  renderMedList();renderHomeMeds();
+}
+function editMed(id){
+  const m=meds.find(x=>x.id===id);
+  if(!m)return;
+  editingMedId=id;
+  $("medName").value=m.name;$("medTime").value=m.time||"";$("medNote").value=m.note||"";
+  $("medFormTitle").textContent="تعديل دواء: "+m.name;
+  $("medSaveBtn").textContent="احفظ التعديل";
+  $("medCancelBtn").style.display="block";
+  $("medName").focus();
+  window.scrollTo(0,document.body.scrollHeight);
+}
+function cancelEditMed(){
+  editingMedId=null;
+  $("medName").value="";$("medTime").value="";$("medNote").value="";
+  $("medFormTitle").textContent="إضافة دواء";
+  $("medSaveBtn").textContent="أضف الدواء";
+  $("medCancelBtn").style.display="none";
+}
+function delMed(id){
+  const m=meds.find(x=>x.id===id);
+  if(!m)return;
+  if(!confirm("تحذف دواء «"+m.name+"» من التطبيق؟"))return;
+  meds=meds.filter(x=>x.id!==id);
+  store.set("cal_meds",meds);
+  if(editingMedId===id)cancelEditMed();
+  renderMedList();renderHomeMeds();
+  toast("حُذف "+m.name+" ✓");
 }
 renderHome();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
