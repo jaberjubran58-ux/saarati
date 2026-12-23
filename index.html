@@ -90,6 +90,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 18px 26px}
     <button onclick="show('photo')">📷 إضافة بالصورة</button>
     <button class="ghost" onclick="show('log')">🧾 سجل اليوم والأيام</button>
     <button class="ghost" onclick="show('weight')">⚖️ الوزن والهدف</button>
+    <button class="ghost" style="grid-column:1/-1" onclick="show('calc')">🧮 السعرات المسموحة لي</button>
   </div>
   <div class="card" style="margin-top:14px">
     <h2>وجبات اليوم</h2>
@@ -176,6 +177,48 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 18px 26px}
     <div id="weightHist" style="margin-top:10px"></div>
   </div>
   <div class="note">تنبيهات الملح والبوتاسيوم في التطبيق تذكير لطيف لمراعاة الضغط والكلية، وليست تشخيصاً ولا بديلاً عن كلام طبيبك. لا تغيّر أدويتك أو جرعاتها إلا بإشرافه.</div>
+  <button class="ghost" style="width:100%" onclick="show('calc')">🧮 احسب السعرات المسموحة بحسب وزني وطولي وعمري</button>
+</section>
+
+<!-- السعرات المسموحة -->
+<section id="v-calc" class="view">
+  <button class="back" onclick="show('home')">→ رجوع</button>
+  <div class="card">
+    <h2>🧮 السعرات المسموحة لي</h2>
+    <p class="mut">حط بياناتك، وبحسبلك كم سعرة مسموحة إلك باليوم بحسب وزنك وجنسك وطولك وعمرك ونشاطك وهدفك. بياناتك محفوظة على هاتفك فقط، وعدّلها متى ما تغيّر وزنك.</p>
+    <label>الجنس</label>
+    <select id="cSex"><option value="m">ذكر</option><option value="f">أنثى</option></select>
+    <div class="row">
+      <div><label>العمر (سنة)</label><input id="cAge" type="number" inputmode="numeric" min="10" max="100"></div>
+      <div><label>الطول (سم)</label><input id="cHeight" type="number" inputmode="numeric" min="100" max="250"></div>
+    </div>
+    <div class="row">
+      <div><label>وزني الحالي (كغ)</label><input id="cWeight" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
+      <div><label>الوزن الهدف (كغ)</label><input id="cTarget" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
+    </div>
+    <label>مستوى النشاط اليومي</label>
+    <select id="cActivity">
+      <option value="1.2">خامل — جلوس معظم اليوم وحركة قليلة</option>
+      <option value="1.375">خفيف — مشي وحركة خفيفة، أو رياضة 1–3 أيام بالأسبوع</option>
+      <option value="1.55">متوسط — مشي وحركة بالشغل، أو رياضة 3–5 أيام بالأسبوع</option>
+      <option value="1.725">نشيط — شغل بدني أو رياضة قوية 6–7 أيام بالأسبوع</option>
+      <option value="1.9">نشيط جداً — شغل بدني شاق مع رياضة يومية قوية</option>
+    </select>
+    <label>هدفي وسرعته</label>
+    <select id="cSpeed">
+      <option value="0">حفاظ على الوزن الحالي</option>
+      <option value="-250">نزول بطيء — نحو ربع كيلو بالأسبوع</option>
+      <option value="-500">نزول معتدل — نحو نصف كيلو بالأسبوع</option>
+      <option value="300">زيادة وزن — نحو ثلث كيلو بالأسبوع</option>
+    </select>
+  </div>
+  <div class="card">
+    <h2>النتيجة</h2>
+    <div id="calcOut"></div>
+    <button class="gold" id="adoptBtn" style="width:100%;margin-top:14px" onclick="adoptCalc()">اعتمدها هدفاً يومياً</button>
+    <div id="adoptMsg" class="mut" style="margin-top:8px;text-align:center"></div>
+  </div>
+  <div class="note">هالأرقام تقديرية بمعادلة Mifflin-St Jeor المعروفة، وتختلف من شخص لآخر بحسب الجسم والحركة الفعلية، فاعتبرها نقطة بداية وراقب وزنك أسبوعين وعدّل. ومع الضغط والكلية الوحيدة: لا نظام قاسٍ ولا تغيير بالأدوية أو جرعاتها دون طبيبك، والنزول البطيء الثابت أسلم وأبقى.</div>
 </section>
 </main>
 <footer>سعراتي — قاعدة 210 صنفاً من الأكل السوري • بياناتك محفوظة على هاتفك فقط</footer>
@@ -194,7 +237,7 @@ let weights=store.get("cal_weights",[]);   // [{d,w}]
 let curFood=null, curCat="الكل", photoItems=[];
 
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)}
-function show(v){document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));$("v-"+v).classList.add("on");window.scrollTo(0,0);if(v==="home")renderHome();if(v==="log")renderLog();if(v==="weight")renderWeight()}
+function show(v){document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));$("v-"+v).classList.add("on");window.scrollTo(0,0);if(v==="home")renderHome();if(v==="log")renderLog();if(v==="weight")renderWeight();if(v==="calc")renderCalc()}
 function dayItems(d){return log[d||todayKey()]||[]}
 function sums(items){return items.reduce((a,i)=>({kcal:a.kcal+i.kcal,p:a.p+i.p,c:a.c+i.c,f:a.f+i.f,na:a.na+i.na}),{kcal:0,p:0,c:0,f:0,na:0})}
 const r0=x=>Math.round(x), r1=x=>Math.round(x*10)/10;
@@ -332,7 +375,9 @@ function delEntry(idx){log[todayKey()].splice(idx,1);store.set("cal_log",log);re
 function saveGoal(){const v=parseInt($("goalIn").value);if(v>=1000&&v<=5000){goal=v;store.set("cal_goal",goal);toast("حُفظ الهدف ✓");renderHome()}else toast("حط رقماً بين 1000 و5000")}
 function saveWeight(){const v=parseFloat($("weightIn").value);if(!(v>30&&v<300)){toast("حط وزناً صحيحاً");return}
   weights=weights.filter(w=>w.d!==todayKey());weights.push({d:todayKey(),w:v});weights.sort((a,b)=>a.d<b.d?-1:1);
-  store.set("cal_weights",weights);$("weightIn").value="";renderWeight();toast("سُجّل الوزن ✓")}
+  store.set("cal_weights",weights);
+  const prof=store.get("cal_profile",null);if(prof){prof.weight=v;store.set("cal_profile",prof)}
+  $("weightIn").value="";renderWeight();toast("سُجّل الوزن ✓")}
 function renderWeight(){
   $("goalIn").value=goal;
   const cur=weights.length?weights[weights.length-1].w:90;
@@ -340,6 +385,78 @@ function renderWeight(){
   $("weightProg").innerHTML='<div class="row"><div class="stat"><b>'+r1(cur)+' كغ</b>وزنك الحالي</div><div class="stat"><b>87 كغ</b>الهدف</div><div class="stat"><b>'+(cur>87?r1(cur-87)+" كغ":"وصلت 🎉")+'</b>المتبقي</div></div>'
     +'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="mut">التقدم من 90 نحو 87: '+r0(pct)+'٪ — على مهلك، نصف كيلو بالشهر إنجاز ثابت.</div>';
   $("weightHist").innerHTML=weights.length?"<table><tr><th>التاريخ</th><th>الوزن</th></tr>"+[...weights].reverse().slice(0,14).map(w=>"<tr><td>"+w.d+"</td><td><b>"+r1(w.w)+" كغ</b></td></tr>").join("")+"</table>":"";
+}
+/* السعرات المسموحة — Mifflin-St Jeor */
+let profile=store.get("cal_profile",{sex:"m",age:46,height:180,weight:90,target:87,activity:1.55,speed:-250});
+let calcResult=null;
+function calcCalories(p){
+  const bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==="m"?5:-161);
+  const tdee=bmr*p.activity;
+  const minSafe=p.sex==="m"?1500:1200;
+  let allowed=tdee+p.speed, clamped=false;
+  if(allowed<minSafe){allowed=minSafe;clamped=true}
+  allowed=Math.round(allowed/10)*10;
+  const diff=Math.round(tdee)-allowed; // موجب = عجز، سالب = فائض
+  const weeklyKg=diff*7/7700, monthlyKg=diff*30.44/7700;
+  const toGoal=p.weight-p.target; // موجب = بدو ينزل
+  let weeks=null;
+  if(Math.abs(toGoal)<0.05)weeks=0;
+  else if((toGoal>0&&weeklyKg>0)||(toGoal<0&&weeklyKg<0))weeks=Math.abs(toGoal/weeklyKg);
+  return {bmr:Math.round(bmr),tdee:Math.round(tdee),allowed:allowed,minSafe:minSafe,clamped:clamped,
+    diff:diff,weeklyKg:weeklyKg,monthlyKg:monthlyKg,weeks:weeks,toGoal:toGoal};
+}
+function readProfile(){
+  return {sex:$("cSex").value,age:parseFloat($("cAge").value),height:parseFloat($("cHeight").value),
+    weight:parseFloat($("cWeight").value),target:parseFloat($("cTarget").value),
+    activity:parseFloat($("cActivity").value),speed:parseFloat($("cSpeed").value)};
+}
+function validProfile(p){
+  return (p.sex==="m"||p.sex==="f")&&p.age>=10&&p.age<=100&&p.height>=100&&p.height<=250
+    &&p.weight>=30&&p.weight<=300&&p.target>=30&&p.target<=300&&p.activity>=1.2&&p.activity<=1.9;
+}
+function renderCalc(){
+  $("cSex").value=profile.sex;$("cAge").value=profile.age;$("cHeight").value=profile.height;
+  $("cWeight").value=profile.weight;$("cTarget").value=profile.target;
+  $("cActivity").value=String(profile.activity);$("cSpeed").value=String(profile.speed);
+  calcNow();
+}
+function calcNow(){
+  const p=readProfile();
+  $("adoptMsg").textContent="";
+  if(!validProfile(p)){calcResult=null;$("adoptBtn").style.display="none";
+    $("calcOut").innerHTML='<p class="mut">كمّل بياناتك بأرقام صحيحة: العمر 10–100، الطول 100–250 سم، والوزن والهدف 30–300 كغ.</p>';return}
+  profile=p;store.set("cal_profile",profile);
+  const r=calcCalories(p);calcResult=r;
+  $("adoptBtn").style.display="";
+  const dir=r.diff>20?"عجز":r.diff<-20?"فائض":"توازن";
+  const r2=x=>Math.round(x*100)/100;
+  const noDeficit=r.clamped&&p.speed<0&&r.diff<=20;
+  const rateTxt=noDeficit?"عند الحد الآمن يقارب أكلك سعرات الحفاظ بهذا النشاط، فلا نزول متوقعاً منه وحده":
+    Math.abs(r.weeklyKg)<0.02?"ثبات تقريبي":
+    ((r.weeklyKg>0?"نزول":"زيادة")+" نحو "+r2(Math.abs(r.weeklyKg))+" كغ بالأسبوع، و"+r1(Math.abs(r.monthlyKg))+" كغ بالشهر");
+  let durTxt;
+  if(r.weeks===0)durTxt="أنت عند وزنك الهدف 🎉";
+  else if(noDeficit)durTxt="زيادة الحركة اليومية ترفع سعرات الحفاظ وتفتح باب النزول الآمن، أو راجع طبيبك أو أخصائي تغذية";
+  else if(r.weeks===null)durTxt=(p.speed===0?"بالحفاظ ما رح توصل للهدف — اختر نزولاً أو زيادة":"اتجاه الهدف عكس السرعة المختارة — راجع الوزن الهدف أو السرعة");
+  else durTxt="نحو "+r0(r.weeks)+" أسبوعاً ("+r1(r.weeks/4.345)+" شهراً) للوصول إلى "+r1(p.target)+" كغ";
+  $("calcOut").innerHTML=
+    '<div style="text-align:center"><span class="big">'+r.allowed+'</span> <span class="mut">سعرة مسموحة باليوم</span></div>'
+    +(r.clamped?'<div class="warnbox">حسابك طلب أقل من الحد الآمن، فرفعنا المسموح إلى '+r.minSafe+' سعرة، وهو أدنى حد آمن '+(p.sex==="m"?"للذكور":"للإناث")+'. النزول أبطأ شوي، بس أسلم لجسمك — لا تنزل عنه دون إشراف طبي.</div>':"")
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">'
+    +'<div class="stat"><b>'+r.bmr+'</b>الأيض الأساسي (BMR)<br><span class="mut">حرق جسمك بالراحة</span></div>'
+    +'<div class="stat"><b>'+r.tdee+'</b>سعرات الحفاظ<br><span class="mut">بحسب نشاطك اليومي</span></div>'
+    +'<div class="stat"><b>'+(r.diff===0?"0":(r.diff>0?"−":"+")+Math.abs(r.diff))+'</b>'+dir+' يومي<br><span class="mut">عن سعرات الحفاظ</span></div>'
+    +'<div class="stat"><b>'+(Math.abs(r.weeklyKg)<0.02?"0":r2(Math.abs(r.weeklyKg))+" كغ")+'</b>'+(r.weeklyKg>0?"نزول":r.weeklyKg<0?"زيادة":"تغيّر")+' متوقع بالأسبوع</div>'
+    +'</div>'
+    +'<div class="note" style="font-size:16px">'+rateTxt+" تقريبياً.<br>"+durTxt+".</div>";
+}
+["cSex","cAge","cHeight","cWeight","cTarget","cActivity","cSpeed"].forEach(id=>{
+  $(id).addEventListener("input",calcNow);$(id).addEventListener("change",calcNow)});
+function adoptCalc(){
+  if(!calcResult)return;
+  goal=calcResult.allowed;store.set("cal_goal",goal);renderHome();
+  $("adoptMsg").textContent="اعتُمدت "+goal+" سعرة هدفاً يومياً في سجلك ✓";
+  toast("هدفك اليومي صار "+goal+" سعرة ✓");
 }
 renderHome();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
